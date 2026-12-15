@@ -8,14 +8,12 @@ on:
       - "app.py"
       - "requirements.txt"
       - "README.md"
-      - ".github/workflows/build.yml"
   pull_request:
     branches: [main, master]
     paths:
       - "app.py"
       - "requirements.txt"
       - "README.md"
-      - ".github/workflows/build.yml"
 
 permissions:
   contents: read
@@ -29,7 +27,6 @@ jobs:
     name: Security checks and Android APK build
     runs-on: ubuntu-24.04
     timeout-minutes: 120
-
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -82,7 +79,7 @@ jobs:
           package.domain = org.universalastrosuite
           source.dir = .
           source.include_exts = py,json,png,jpg,jpeg,kv,txt
-          version = 1.0.3
+          version = 1.0.4
           requirements = python3,kivy==2.3.1
           orientation = portrait
           fullscreen = 0
@@ -98,23 +95,23 @@ jobs:
           android.release_artifact = apk
           android.debug_artifact = apk
           p4a.bootstrap = sdl2
+          # Work around upstream pip self-upgrade corruption on multi-ABI builds.
+          p4a.branch = develop
+          p4a.commit = 9205f9f4ba8596f55dd2842750b42f3b5729ca2f
 
           [buildozer]
           log_level = 2
           warn_on_root = 0
           EOF
 
-      - name: Cache Android build downloads
+      - name: Cache Gradle downloads
         uses: actions/cache@v4
         with:
+          # Never cache .buildozer: it can retain a broken pip environment.
           path: |
-            .buildozer
-            ~/.buildozer
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: android-${{ runner.os }}-py311-api36-ndk28c-${{ hashFiles('app.py', 'requirements.txt') }}
-          restore-keys: |
-            android-${{ runner.os }}-py311-api36-ndk28c-
+          key: gradle-${{ runner.os }}-api36-ndk28c-${{ hashFiles('.github/workflows/build.yml') }}
 
       - name: Build debug APK
         env:
@@ -132,9 +129,9 @@ jobs:
             exit 1
           fi
           mkdir -p release
-          cp "$APK_PATH" release/Universal-AstroSuite-1.0.3-debug.apk
-          unzip -t release/Universal-AstroSuite-1.0.3-debug.apk
-          sha256sum release/Universal-AstroSuite-1.0.3-debug.apk | tee release/SHA256SUMS.txt
+          cp "$APK_PATH" release/Universal-AstroSuite-1.0.4-debug.apk
+          unzip -t release/Universal-AstroSuite-1.0.4-debug.apk
+          sha256sum release/Universal-AstroSuite-1.0.4-debug.apk | tee release/SHA256SUMS.txt
           ls -lh release/
 
       - name: Upload installable APK
@@ -142,7 +139,7 @@ jobs:
         with:
           name: Universal-AstroSuite-Android-APK
           path: |
-            release/Universal-AstroSuite-1.0.3-debug.apk
+            release/Universal-AstroSuite-1.0.4-debug.apk
             release/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 30
@@ -154,6 +151,5 @@ jobs:
           name: Universal-AstroSuite-build-logs
           path: |
             .buildozer/android/platform/build-*/build.log
-            ~/.buildozer/android/platform/build-*/build.log
           if-no-files-found: ignore
           retention-days: 7
