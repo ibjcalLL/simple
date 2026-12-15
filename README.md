@@ -1,77 +1,40 @@
-# Universal AstroSuite Android — v1.0.3 maintenance upgrade
+# Universal AstroSuite — Android v1.0.4
 
-A lightweight Kivy Android application for traditional astrology, numerology,
-user-guided palmistry, tarot reflection and numerology compatibility.
+Universal AstroSuite is a Kivy Android application for educational and traditional astrology, numerology, user-guided palmistry, tarot reflection and numerology compatibility.
 
-## Android compatibility target
+## v1.0.4 — Comparative analysis and traditional remedies
+
+The comparative report starts with three brief bullet-point sections:
+
+1. **Strong points** — symbolic themes from Vedic and Western sign-element counts and numerology.
+2. **Weak points / areas for growth** — the least-represented Vedic chart element, numerology growth themes and optional palmistry observations entered by the user.
+3. **Problems / potential watch-points** — reflection prompts, not diagnoses or predictions.
+
+The report then presents its comparative basis and recommends traditional Yantra and Mantra practices associated with the identified symbolic growth themes. It may include a primary chart-element association and a secondary numerology association. Users can choose one low-cost devotional practice; there is no need to buy expensive objects, gemstones or paid rituals.
+
+**Important:** This is a transparent symbolic heuristic, not a scientifically validated way to identify strengths, weaknesses or life problems. Yantra and Mantra suggestions are traditional devotional practices, not proven treatments or guaranteed solutions. They must not replace qualified medical, legal, financial or mental-health support. Do not undertake harmful, coercive or unsafe rituals.
+
+## Android build and testing
 
 - Minimum Android API: 31 (Android 12).
-- Target/compile API: 36 (Android 16).
-- Android 17 devices (API 37) are intended to run this API-36-targeted app using
-  Android's backward-compatibility behavior; an API-37-specific build is not
-  claimed or required for Android 17 installation.
-- ARM64 and ARMv7 APK architectures are included for broad device coverage.
-- Redmi A2 is the primary physical test device. Xiaomi lists it with a Helio G36
-  and Android Go software; exact RAM and OS version vary by model/region.
+- Target/compile API: 36.
+- ARM64 and ARMv7 architectures are configured.
+- Redmi A2 is the primary physical test target; actual installation and runtime behavior must be tested on the device.
+- GitHub Actions checks Python syntax, audits dependencies, runs Bandit, builds the debug APK, verifies the APK archive and publishes a SHA-256 checksum.
 
-## Changes in v1.0.3
+The workflow pins python-for-android to a fixed develop-branch commit that includes the upstream pip self-upgrade workaround. It deliberately does not cache the .buildozer directory, because stale virtual environments can preserve the pip corruption that caused the earlier red-cross build.
 
-- Smaller, vertical header and compact tabs for narrow phone screens.
-- Keyboard layout adjustment and larger text-entry controls.
-- Frame-rate cap at 30 FPS and multisampling disabled to reduce graphics load.
-- Added a Privacy, Security & Help tab.
-- Added confirmation-protected deletion of the local birth profile.
-- Local profile remains in the app-private data directory; atomic writes retained.
-- Android backup disabled to reduce accidental exposure of birth-profile data.
-- Workflow now targets API 36 with minimum API 31, uses NDK 28c, and builds
-  both ARM64 and ARMv7 variants.
-- CI runs Python syntax validation, dependency vulnerability audit and Bandit
-  static security analysis before the Android build.
+## Existing limitations
 
-## Security boundaries
-
-The app requests no camera, microphone, contacts, SMS, location or shared-storage
-permission. INTERNET is retained for the planned online service, but network login,
-sync, cloud storage and automatic updates are not implemented in this build.
-The app does not download or install executable files. Profile data is stored in
-Android app-private storage. Keep Play Protect enabled and install only APKs
-from the project's trusted GitHub Actions artifact.
-
-No app can guarantee protection from every malware infection on a device. This
-app is not an antivirus and does not scan or remove malware. A debug APK is for
-testing; production distribution requires a properly protected release-signing
-key and a release build.
-
-## Build with GitHub Actions
-
-1. Place `app.py`, `requirements.txt`, `README.md` and
-   `.github/workflows/build.yml` in the repository root / exact workflow path.
-2. Push to `main` or `master`, or manually run the workflow in GitHub Actions.
-3. Wait for the security checks and Android build to pass.
-4. Download `Universal-AstroSuite-Android-APK` from the successful run.
-5. Extract and install `Universal-AstroSuite-1.0.3-debug.apk` on the phone.
-6. On Redmi A2, test first launch, scrolling, keyboard input, profile save/delete,
-   chart calculation, each tab, background/resume and repeated launches.
-
-The workflow verifies the APK ZIP structure and publishes a SHA-256 checksum.
-A successful CI build does not replace a physical-device test.
-
-## Features not implemented yet
-
-- Admin Login with email OTP and two-email recovery.
-- Actual online-first backend service and offline fallback.
-- Secure in-app update checking/downloading.
-- PDF report export and automatic palm-image analysis.
-
-Do not place email passwords, OTP secrets, API keys or signing keys in source
-code or a public repository. OTP and recovery require a trusted backend.
-
-## Existing calculation limitations
-
-- Planetary positions use a compact, low-precision orbital-elements approximation.
+- Planetary positions use a compact low-precision orbital-elements approximation, not Swiss Ephemeris/JPL-grade calculations.
 - Ascendant and equal-house calculations are simplified.
-- Numerology maps Latin A-Z letters only.
-- Palmistry is user-guided symbolic interpretation, not image recognition.
+- Numerology currently maps Latin A–Z letters only.
+- Palmistry is user-guided symbolic interpretation; automatic palm-image analysis is not included.
 - Tarot draws are randomized and intended for reflection.
-- These methods are not scientifically validated and must not be used for
-  medical, legal, financial, safety or other high-stakes decisions.
+- Online login, email OTP recovery, cloud sync and secure in-app update service are not implemented in this build.
+
+## Profile and privacy
+
+Birth profile data is stored in Android app-private storage. The app requests INTERNET permission for planned online features, but this version does not implement an online service. Do not put email passwords, OTP secrets, API keys or signing keys in source code or a public repository.
+
+A debug APK is for testing. A production release requires a protected signing key and a release build. A successful CI build does not replace physical-device testing.
