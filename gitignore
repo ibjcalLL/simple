@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Buildozer / Android
+.buildozer/
+bin/
+release/
+.gradle/
+
+# Local editor / OS files
+.DS_Store
+.idea/
+.vscode/
