@@ -8,12 +8,14 @@ on:
       - "app.py"
       - "requirements.txt"
       - "README.md"
+      - ".github/workflows/build.yml"
   pull_request:
     branches: [main, master]
     paths:
       - "app.py"
       - "requirements.txt"
       - "README.md"
+      - ".github/workflows/build.yml"
 
 permissions:
   contents: read
@@ -95,7 +97,7 @@ jobs:
           android.release_artifact = apk
           android.debug_artifact = apk
           p4a.bootstrap = sdl2
-          # Work around upstream pip self-upgrade corruption on multi-ABI builds.
+          # Fixed upstream revision contains the multi-ABI pip workaround.
           p4a.branch = develop
           p4a.commit = 9205f9f4ba8596f55dd2842750b42f3b5729ca2f
 
@@ -107,7 +109,7 @@ jobs:
       - name: Cache Gradle downloads
         uses: actions/cache@v4
         with:
-          # Never cache .buildozer: it can retain a broken pip environment.
+          # Do not cache .buildozer: it can preserve a broken Python build venv.
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
