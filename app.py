@@ -1,5 +1,5 @@
 """
-Universal AstroSuite - Android Edition (v1.0.3)
+Universal AstroSuite - Android Edition (v1.0.4)
 Single-file Kivy application.
 
 DISCLAIMER:
@@ -260,6 +260,134 @@ NUMBER_MEANINGS = {
     22:"large-scale building and practical vision", 33:"service, compassion and teaching"
 }
 
+# Symbolic element associations used for comparative reflection.
+SIGN_ELEMENTS = (
+    "Fire", "Earth", "Air", "Water", "Fire", "Earth",
+    "Air", "Water", "Fire", "Earth", "Air", "Water"
+)
+ELEMENT_PROFILE = {
+    "Fire": {
+        "strength": "initiative, courage, visibility and the ability to begin",
+        "growth": "patience, pacing and checking a plan before acting",
+        "watch": "starting many things quickly or reacting before considering consequences",
+        "yantra": "Surya Yantra", "mantra": "ॐ घृणिः सूर्याय नमः",
+        "roman": "Om Ghrini Suryaya Namah",
+    },
+    "Earth": {
+        "strength": "practical thinking, steadiness, organization and follow-through",
+        "growth": "flexibility, experimentation and adapting when circumstances change",
+        "watch": "becoming overly cautious, rigid or slow to change direction",
+        "yantra": "Shri Ganesh Yantra", "mantra": "ॐ गं गणपतये नमः",
+        "roman": "Om Gam Ganapataye Namah",
+    },
+    "Air": {
+        "strength": "communication, learning, analysis and exchanging ideas",
+        "growth": "grounding ideas in consistent action and completing tasks",
+        "watch": "overthinking, distraction or too many competing ideas",
+        "yantra": "Saraswati Yantra", "mantra": "ॐ ऐं सरस्वत्यै नमः",
+        "roman": "Om Aim Saraswatyai Namah",
+    },
+    "Water": {
+        "strength": "empathy, intuition, emotional awareness and relationship sensitivity",
+        "growth": "clear boundaries, emotional steadiness and expressing needs directly",
+        "watch": "absorbing other people's stress or delaying decisions because of emotion",
+        "yantra": "Chandra Yantra", "mantra": "ॐ सोम सोमाय नमः",
+        "roman": "Om Som Somaya Namah",
+    },
+}
+NUMBER_PROFILE = {
+    1: ("initiative and leadership", "patience and listening", "acting alone or too quickly", "Surya Yantra", "ॐ घृणिः सूर्याय नमः", "Om Ghrini Suryaya Namah"),
+    2: ("cooperation and sensitivity", "confidence and clear boundaries", "indecision or taking things too personally", "Chandra Yantra", "ॐ सोम सोमाय नमः", "Om Som Somaya Namah"),
+    3: ("creativity and expression", "focus and finishing what is started", "scattered effort or overpromising", "Guru Yantra", "ॐ बृं बृहस्पतये नमः", "Om Brim Brihaspataye Namah"),
+    4: ("structure and reliability", "flexibility and openness to change", "rigidity or resisting new approaches", "Shri Ganesh Yantra", "ॐ गं गणपतये नमः", "Om Gam Ganapataye Namah"),
+    5: ("adaptability and curiosity", "consistency and routine", "restlessness or frequent changes of direction", "Budh Yantra", "ॐ बुं बुधाय नमः", "Om Bum Budhaya Namah"),
+    6: ("care, responsibility and harmony", "self-care and balanced boundaries", "taking on too much responsibility", "Shukra Yantra", "ॐ शुं शुक्राय नमः", "Om Shum Shukraya Namah"),
+    7: ("analysis, reflection and inquiry", "sharing ideas and staying connected", "overthinking or withdrawing", "Ketu Yantra", "ॐ कें केतवे नमः", "Om Kem Ketave Namah"),
+    8: ("organization, ambition and management", "patience and balanced priorities", "excessive pressure, control or work focus", "Shani Yantra", "ॐ शं शनैश्चराय नमः", "Om Sham Shanaishcharaya Namah"),
+    9: ("compassion and broad perspective", "personal boundaries and practical planning", "giving too much or leaving tasks unfinished", "Mangal Yantra", "ॐ अं अंगारकाय नमः", "Om Ang Angarakaya Namah"),
+    11: ("intuition and inspiration", "grounding inspiration in daily routines", "sensitivity or mental overload", "Saraswati Yantra", "ॐ ऐं सरस्वत्यै नमः", "Om Aim Saraswatyai Namah"),
+    22: ("large-scale vision and practical building", "delegation and manageable steps", "taking on too much at once", "Shri Ganesh Yantra", "ॐ गं गणपतये नमः", "Om Gam Ganapataye Namah"),
+    33: ("service, compassion and teaching", "self-care and realistic limits", "neglecting personal needs while helping others", "Guru Yantra", "ॐ बृं बृहस्पतये नमः", "Om Brim Brihaspataye Namah"),
+}
+PALM_GROWTH_NOTES = {
+    "heart": "emotional expression and relationship communication",
+    "head": "decision-making, concentration and thought organization",
+    "life": "energy management and sustainable routines (not lifespan)",
+    "fate": "career direction, planning and adapting to circumstances",
+}
+
+def element_counts(longitudes):
+    counts = {name: 0 for name in ("Fire", "Earth", "Air", "Water")}
+    for planet in PLANETS:
+        sign_index = int(norm360(longitudes[planet]) // 30)
+        counts[SIGN_ELEMENTS[sign_index]] += 1
+    return counts
+
+def build_comparative_findings(chart, profile, palm_observations=None):
+    """Create cautious, explainable cross-system themes for the report."""
+    vedic_counts = element_counts(chart["sidereal"])
+    western_counts = element_counts(chart["tropical"])
+    vedic_top = max(vedic_counts, key=vedic_counts.get)
+    vedic_low = min(vedic_counts, key=vedic_counts.get)
+    western_top = max(western_counts, key=western_counts.get)
+    western_low = min(western_counts, key=western_counts.get)
+    life_path = numerology_date(profile["date"])
+    number_data = NUMBER_PROFILE.get(life_path, NUMBER_PROFILE[1])
+    name = profile.get("name", "").strip()
+    name_numbers = numerology_name(name) if name else None
+
+    strong = [
+        f"Vedic chart's most represented symbolic element is {vedic_top} ({vedic_counts[vedic_top]}/7 planets): {ELEMENT_PROFILE[vedic_top]['strength']}.",
+        f"Numerology Life Path {life_path} highlights {number_data[0]}.",
+    ]
+    if western_top == vedic_top:
+        strong.append(f"Vedic and Western sign-element counts converge on {vedic_top}, emphasizing a similar symbolic quality.")
+    else:
+        strong.append(f"Western chart emphasizes {western_top}, while the Vedic chart emphasizes {vedic_top}; consider how both qualities can be balanced.")
+    if name_numbers:
+        strong.append(f"Name-number reflection: expression {name_numbers['expression']} ({NUMBER_MEANINGS.get(name_numbers['expression'], 'individual expression')}).")
+
+    weak = [
+        f"Vedic chart's least represented symbolic element is {vedic_low} ({vedic_counts[vedic_low]}/7 planets): a growth area may be {ELEMENT_PROFILE[vedic_low]['growth']}.",
+        f"Life Path {life_path} growth theme: {number_data[1]}.",
+    ]
+    palm_observations = palm_observations or {}
+    for line_key, observation in palm_observations.items():
+        if observation in ("faint", "broken / fragmented"):
+            weak.append(f"Palmistry reflection — {line_key.title()} line marked '{observation}': consider {PALM_GROWTH_NOTES[line_key]}.")
+
+    problems = [
+        f"Potential watch-point: {ELEMENT_PROFILE[vedic_low]['watch']}.",
+        f"Numerology watch-point: {number_data[2]}.",
+    ]
+    if western_low != vedic_low:
+        problems.append(f"The chart lenses show different least-represented elements ({vedic_low} Vedic; {western_low} Western); treat this as a reflection prompt, not a fixed defect.")
+    for line_key, observation in palm_observations.items():
+        if observation == "broken / fragmented":
+            problems.append(f"Palmistry's traditional symbolism flags {PALM_GROWTH_NOTES[line_key]} as an area for reflection; this is not a diagnosis or prediction.")
+
+    primary = ELEMENT_PROFILE[vedic_low]
+    remedies = [
+        f"Primary symbolic focus: {vedic_low} balance.",
+        f"Traditional Yantra: {primary['yantra']}.",
+        f"Traditional Mantra: {primary['mantra']} ({primary['roman']}).",
+        f"Traditional intention: support {ELEMENT_PROFILE[vedic_low]['growth']}.",
+    ]
+    if number_data[3] != primary["yantra"] or number_data[4] != primary["mantra"]:
+        remedies.extend([
+            f"Secondary numerology association (Life Path {life_path}): {number_data[3]}.",
+            f"Mantra: {number_data[4]} ({number_data[5]}).",
+            "Choose one practice that feels appropriate within your own tradition; there is no need to perform every suggestion.",
+        ])
+    remedies.extend([
+        "A simple, low-cost option is a respectful printed or digital Yantra and quiet mantra recitation, if this is part of your tradition.",
+        "These are cultural/devotional suggestions, not scientifically proven treatments or guarantees. No expensive purchase, gemstone, fasting or paid ritual is required.",
+    ])
+    return {
+        "life_path": life_path, "vedic_counts": vedic_counts, "western_counts": western_counts,
+        "strong": strong, "weak": weak, "problems": problems, "remedies": remedies,
+    }
+
 def build_chart_text(chart, mode):
     lines = []
     lines.append(f"Birth time converted to UTC: {chart['utc'].strftime('%Y-%m-%d %H:%M')} UTC")
@@ -295,6 +423,7 @@ class AstroSuiteApp(App):
         Window.softinput_mode = "below_target"
         self.profile = self.load_profile()
         self.chart_result = None
+        self.palm_observations = {}
         self.root_box = BoxLayout(orientation="vertical", padding=dp(6), spacing=dp(5))
         header = BoxLayout(orientation="vertical", size_hint_y=None, height=dp(52), spacing=dp(1))
         title = Label(text="✦ UNIVERSAL ASTROSUITE", font_size=sp(18), bold=True,
@@ -503,10 +632,11 @@ class AstroSuiteApp(App):
             choices[key] = Spinner(text="Select observation", values=("clear / deep","faint","curved","straight","broken / fragmented","not sure"), size_hint_y=None, height=dp(42))
             c.add_widget(choices[key])
         def interpret(_):
+            self.palm_observations = {key: spinner.text for key, spinner in choices.items()}
             parts = []
             for key, spinner in choices.items():
                 parts.append(f"{key.title()} ({spinner.text}): {PALM_LINES[key]}")
-            self.show_text_popup("Traditional palmistry notes", "\n\n".join(parts) + "\n\nPalm lines are not scientifically validated indicators and do not determine lifespan or destiny.")
+            self.show_text_popup("Traditional palmistry notes", "\n\n".join(parts) + "\n\nPalm lines are not scientifically validated indicators and do not determine lifespan. These observations will be used in the next comparative report.")
         self.add_button(c, "GENERATE PALMISTRY NOTES", interpret)
         return box
 
@@ -554,7 +684,7 @@ class AstroSuiteApp(App):
     def reports_tab(self):
         box, c = self.panel()
         self.add_heading(c, "Reports & saved profile")
-        c.add_widget(make_label("Generate a text report that can be copied from the report window. PDF export can be added in a later release.", 13, height=58))
+        c.add_widget(make_label("Generate a comparative report across Vedic and Western chart lenses, numerology and any palmistry observations entered. It begins with strong points, weak points and problem watch-points, followed by traditional Yantra and Mantra suggestions.", 13, height=58))
         self.add_button(c, "GENERATE VEDIC BIRTH REPORT", lambda *_: self.report("Vedic"))
         self.add_button(c, "GENERATE WESTERN BIRTH REPORT", lambda *_: self.report("Western"))
         self.add_button(c, "SHOW PROFILE DATA", lambda *_: self.show_text_popup("Saved profile", json.dumps(self.profile, indent=2)))
@@ -579,7 +709,7 @@ class AstroSuiteApp(App):
             "install modified APKs from unknown websites. This app is not an antivirus and "
             "does not scan or remove malware.", 13, height=112))
         self.add_button(c, "DELETE SAVED BIRTH PROFILE", self.confirm_delete_profile)
-        c.add_widget(make_label("App version: 1.0.3 maintenance build • Android 12+ target profile", 11, "#B8B2D2", 32))
+        c.add_widget(make_label("App version: 1.0.4 comparative-remedy build • Android 12+ target profile", 11, "#B8B2D2", 32))
         return box
 
     def confirm_delete_profile(self, _=None):
@@ -624,13 +754,48 @@ class AstroSuiteApp(App):
             self.profile = p
             chart = calculate_chart(p["date"], p["time"], float(p["tz"]), float(p["lat"]), float(p["lon"]))
             self.chart_result = chart
+            findings = build_comparative_findings(chart, p, getattr(self, "palm_observations", {}))
             name = p.get("name") or "Birth profile"
-            report = (f"{APP_NAME}\n{name}\nGenerated: {datetime.now().strftime('%Y-%m-%d %H:%M')}\n\n"
-                      + build_chart_text(chart, mode)
-                      + "\n\nTraditional meanings:\n"
-                      + "\n".join(f"{k}: {v}" for k, v in PLANET_MEANINGS.items())
-                      + "\n\nDisclaimer: Educational and entertainment use only. Not scientifically validated.")
-            self.show_text_popup(f"{mode} report", report)
+            report_parts = [
+                f"{APP_NAME} — COMPARATIVE ANALYSIS REPORT",
+                f"{name}",
+                f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M')}",
+                "",
+                "1. STRONG POINTS",
+                *[f"• {item}" for item in findings["strong"]],
+                "",
+                "2. WEAK POINTS / AREAS FOR GROWTH",
+                *[f"• {item}" for item in findings["weak"]],
+                "",
+                "3. PROBLEMS / POTENTIAL WATCH-POINTS",
+                *[f"• {item}" for item in findings["problems"]],
+                "",
+                "4. COMPARATIVE BASIS",
+                f"Vedic sign-element count: {findings['vedic_counts']}",
+                f"Western sign-element count: {findings['western_counts']}",
+                f"Numerology Life Path: {findings['life_path']}",
+                "Palmistry inputs: " + (
+                    ", ".join(f"{k}={v}" for k, v in self.palm_observations.items())
+                    if getattr(self, "palm_observations", {}) else "No palm observations entered"
+                ),
+                "",
+                "5. TRADITIONAL YANTRA & MANTRA REMEDY SUGGESTIONS",
+                *[f"• {item}" for item in findings["remedies"]],
+                "",
+                "6. CHART DETAILS",
+                build_chart_text(chart, mode),
+                "",
+                "7. INTERPRETATION & SAFETY NOTE",
+                "This is a symbolic comparison of simplified Vedic/Western astrology, Latin-letter "
+                "numerology and optional user-entered palmistry observations. The planetary engine "
+                "is low precision; chart placements should be independently verified. Astrology, "
+                "numerology and palmistry are not scientifically validated diagnostic or predictive "
+                "methods. Yantra and Mantra suggestions are traditional devotional practices only; "
+                "they cannot guarantee outcomes and must not replace qualified medical, legal, "
+                "financial or mental-health support. Do not spend beyond your means or undertake "
+                "harmful, coercive or unsafe rituals."
+            ]
+            self.show_text_popup(f"{mode} comparative report", "\n".join(report_parts))
         except Exception as exc:
             self.toast(f"Report error: {exc}")
 
