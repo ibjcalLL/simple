@@ -1,0 +1,3 @@
+# Python dependency for desktop development/testing.
+# Android packaging pins the same Kivy version in buildozer.spec.
+kivy==2.3.1
