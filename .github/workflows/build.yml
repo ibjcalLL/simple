@@ -1,0 +1,159 @@
+name: Universal AstroSuite - Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    paths:
+      - "app.py"
+      - "requirements.txt"
+      - "README.md"
+      - ".github/workflows/build.yml"
+  pull_request:
+    branches: [main, master]
+    paths:
+      - "app.py"
+      - "requirements.txt"
+      - "README.md"
+      - ".github/workflows/build.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: astrosuite-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-android:
+    name: Security checks and Android APK build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential ccache git zip unzip wget curl \
+            cmake autoconf automake libtool pkg-config autopoint \
+            zlib1g-dev libffi-dev libssl-dev \
+            libncurses5-dev libncursesw5-dev libtinfo6 libltdl-dev gettext
+          sudo apt-get clean
+
+      - name: Install Python build and audit tools
+        run: |
+          python -m pip install --upgrade pip setuptools wheel
+          python -m pip install "Cython==0.29.36" "buildozer==1.5.0" "pip-audit==2.9.0" "bandit==1.8.6"
+          buildozer --version
+
+      - name: Check Python syntax
+        run: python -m py_compile app.py
+
+      - name: Audit Python dependencies
+        run: pip-audit -r requirements.txt
+
+      - name: Static security scan
+        run: bandit -q -r app.py -ll
+
+      - name: Create Buildozer specification
+        shell: bash
+        run: |
+          cat > buildozer.spec <<'EOF'
+          [app]
+          title = Universal AstroSuite
+          package.name = astrosuite
+          package.domain = org.universalastrosuite
+          source.dir = .
+          source.include_exts = py,json,png,jpg,jpeg,kv,txt
+          version = 1.0.3
+          requirements = python3,kivy==2.3.1
+          orientation = portrait
+          fullscreen = 0
+          android.permissions = INTERNET
+          android.api = 36
+          android.minapi = 31
+          android.ndk = 28c
+          android.ndk_api = 31
+          android.archs = arm64-v8a, armeabi-v7a
+          android.accept_sdk_license = True
+          android.allow_backup = False
+          android.private_storage = True
+          android.release_artifact = apk
+          android.debug_artifact = apk
+          p4a.bootstrap = sdl2
+
+          [buildozer]
+          log_level = 2
+          warn_on_root = 0
+          EOF
+
+      - name: Cache Android build downloads
+        uses: actions/cache@v4
+        with:
+          path: |
+            .buildozer
+            ~/.buildozer
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: android-${{ runner.os }}-py311-api36-ndk28c-${{ hashFiles('app.py', 'requirements.txt') }}
+          restore-keys: |
+            android-${{ runner.os }}-py311-api36-ndk28c-
+
+      - name: Build debug APK
+        env:
+          BUILDOZER_WARN_ON_ROOT: "0"
+          P4A_RELEASE: "0"
+        run: buildozer -v android debug
+
+      - name: Verify APK and create checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK_PATH="$(find bin -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          if [ -z "$APK_PATH" ]; then
+            echo "Build finished without producing an APK in bin/."
+            exit 1
+          fi
+          mkdir -p release
+          cp "$APK_PATH" release/Universal-AstroSuite-1.0.3-debug.apk
+          unzip -t release/Universal-AstroSuite-1.0.3-debug.apk
+          sha256sum release/Universal-AstroSuite-1.0.3-debug.apk | tee release/SHA256SUMS.txt
+          ls -lh release/
+
+      - name: Upload installable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Universal-AstroSuite-Android-APK
+          path: |
+            release/Universal-AstroSuite-1.0.3-debug.apk
+            release/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload build logs if build fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Universal-AstroSuite-build-logs
+          path: |
+            .buildozer/android/platform/build-*/build.log
+            ~/.buildozer/android/platform/build-*/build.log
+          if-no-files-found: ignore
+          retention-days: 7
