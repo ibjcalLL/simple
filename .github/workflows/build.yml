@@ -117,11 +117,26 @@ jobs:
             ~/.gradle/wrapper
           key: gradle-${{ runner.os }}-api36-ndk28c-${{ hashFiles('.github/workflows/build.yml') }}
 
-      - name: Build debug APK
+      - name: Build debug APK (retry transient Maven rate limits)
         env:
           BUILDOZER_WARN_ON_ROOT: "0"
           P4A_RELEASE: "0"
-        run: buildozer -v android debug
+          GRADLE_OPTS: "-Dorg.gradle.workers.max=2 -Dorg.gradle.parallel=false"
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            echo "Android build attempt ${attempt}/3"
+            if buildozer -v android debug; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Build failed; waiting 60 seconds before retry (dependency repositories may be rate-limiting requests)."
+              sleep 60
+            fi
+          done
+          echo "Android build failed after three attempts."
+          exit 1
 
       - name: Verify APK and create checksum
         shell: bash
