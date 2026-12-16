@@ -1,3 +1,1 @@
-# Runtime dependency for Universal AstroSuite desktop development.
-# Android builds pin this same version in the generated buildozer.spec.
 kivy==2.3.1
