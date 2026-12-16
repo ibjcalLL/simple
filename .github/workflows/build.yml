@@ -76,22 +76,22 @@ jobs:
       - name: Create Buildozer specification
         shell: bash
         run: |
-          cat > buildozer.spec <<'EOF'
+          cat <<'EOF' > buildozer.spec
           [app]
           title = Universal AstroSuite
           package.name = astrosuite
           package.domain = org.universalastrosuite
           source.dir = .
           source.include_exts = py,json,png,jpg,jpeg,kv,txt
-          version = 1.0.4
+          version = 1.0.5
           requirements = python3,kivy==2.3.1
           orientation = portrait
           fullscreen = 0
           android.permissions = INTERNET
-          android.api = 36
-          android.minapi = 31
-          android.ndk = 28c
-          android.ndk_api = 31
+          android.api = 34
+          android.minapi = 24
+          android.ndk = 25b
+          android.ndk_api = 24
           android.archs = arm64-v8a, armeabi-v7a
           android.accept_sdk_license = True
           android.allow_backup = False
@@ -99,23 +99,21 @@ jobs:
           android.release_artifact = apk
           android.debug_artifact = apk
           p4a.bootstrap = sdl2
-          # Fixed upstream revision contains the multi-ABI pip workaround.
-          p4a.branch = develop
-          p4a.commit = 9205f9f4ba8596f55dd2842750b42f3b5729ca2f
+          p4a.branch = v2024.01.21
 
           [buildozer]
           log_level = 2
           warn_on_root = 0
           EOF
+          sed -i 's/^[[:space:]]*//' buildozer.spec
 
       - name: Cache Gradle downloads
         uses: actions/cache@v4
         with:
-          # Do not cache .buildozer: it can preserve a broken Python build venv.
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-api36-ndk28c-${{ hashFiles('.github/workflows/build.yml') }}
+          key: gradle-${{ runner.os }}-api34-ndk25b-${{ hashFiles('.github/workflows/build.yml') }}
 
       - name: Build debug APK (retry transient Maven rate limits)
         env:
@@ -131,7 +129,7 @@ jobs:
               exit 0
             fi
             if [ "$attempt" -lt 3 ]; then
-              echo "Build failed; waiting 60 seconds before retry (dependency repositories may be rate-limiting requests)."
+              echo "Build failed; waiting 60 seconds before retry..."
               sleep 60
             fi
           done
@@ -148,9 +146,9 @@ jobs:
             exit 1
           fi
           mkdir -p release
-          cp "$APK_PATH" release/Universal-AstroSuite-1.0.4-debug.apk
-          unzip -t release/Universal-AstroSuite-1.0.4-debug.apk
-          sha256sum release/Universal-AstroSuite-1.0.4-debug.apk | tee release/SHA256SUMS.txt
+          cp "$APK_PATH" release/Universal-AstroSuite-1.0.5-debug.apk
+          unzip -t release/Universal-AstroSuite-1.0.5-debug.apk
+          sha256sum release/Universal-AstroSuite-1.0.5-debug.apk | tee release/SHA256SUMS.txt
           ls -lh release/
 
       - name: Upload installable APK
@@ -158,7 +156,7 @@ jobs:
         with:
           name: Universal-AstroSuite-Android-APK
           path: |
-            release/Universal-AstroSuite-1.0.4-debug.apk
+            release/Universal-AstroSuite-1.0.5-debug.apk
             release/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 30
